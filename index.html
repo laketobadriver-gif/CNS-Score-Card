@@ -4,152 +4,153 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mahjong Score Card</title>
-    <!-- Tailwind CSS untuk Tampilan Bagus & Responsif -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <!-- Html2Canvas untuk Fitur Download JPEG -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Menggunakan Tailwind CSS untuk Antarmuka Responsif -->
+    <script src="https://jsdelivr.net"></script>
+    <!-- Mengganti ke Html-To-Image agar kompatibel dengan Tailwind v4 & Browser Opera HP -->
+    <script src="https://cloudflare.com"></script>
 </head>
-<body class="bg-gray-100 p-4 font-sans">
+<body class="bg-slate-100 p-2 sm:p-4 font-sans select-none">
 
-    <div class="max-w-2xl mx-auto bg-white p-6 rounded-xl shadow-md my-6">
-        <!-- Bagian yang akan difoto menjadi JPEG -->
-        <div id="scorecard-area" class="p-4 bg-white rounded-lg">
-            <h2 class="text-2xl font-bold text-center mb-2 text-gray-800">🀄 Mahjong Score Card</h2>
-            <p class="text-center text-xs text-gray-400 mb-6">Mencatat, menghitung total otomatis, & download hasil untuk WhatsApp</p>
-            
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+    <div class="max-w-xl mx-auto bg-white p-4 sm:p-6 rounded-2xl shadow-xl border border-slate-200 mt-2">
+        
+        <!-- AREA YANG AKAN DI-DOWNLOAD (FOTO BERSIH) -->
+        <div id="capture-area" class="bg-white p-4 rounded-xl">
+            <div class="text-center mb-4">
+                <h1 class="text-2xl font-black tracking-tight text-slate-800">🀄 CNS MAHJONG SCORE</h1>
+                <p class="text-xs text-slate-400 mt-1 font-mono">Waktu selesai: <span id="live-clock">-</span></p>
+            </div>
+
+            <!-- Tabel Skor Utama -->
+            <div class="overflow-hidden border border-slate-200 rounded-xl shadow-sm">
+                <table class="w-full text-sm text-center border-collapse">
                     <thead>
-                        <tr class="bg-gray-800 text-white">
-                            <th class="p-3 text-sm rounded-l w-20">Ronde</th>
-                            <th class="p-2 text-center"><input type="text" class="w-full text-center bg-transparent font-bold border-b border-gray-500 text-white focus:outline-none" value="Pemain 1"></th>
-                            <th class="p-2 text-center"><input type="text" class="w-full text-center bg-transparent font-bold border-b border-gray-500 text-white focus:outline-none" value="Pemain 2"></th>
-                            <th class="p-2 text-center"><input type="text" class="w-full text-center bg-transparent font-bold border-b border-gray-500 text-white focus:outline-none" value="Pemain 3"></th>
-                            <th class="p-2 text-center rounded-r"><input type="text" class="w-full text-center bg-transparent font-bold border-b border-gray-500 text-white focus:outline-none" value="Pemain 4"></th>
+                        <tr class="bg-slate-800 text-white font-bold">
+                            <th class="p-3 w-16 text-left">Ronde</th>
+                            <th class="p-2 border-l border-slate-700"><input type="text" value="Pemain 1" class="w-full text-center bg-transparent font-bold text-white focus:outline-none placeholder-slate-400"></th>
+                            <th class="p-2 border-l border-slate-700"><input type="text" value="Pemain 2" class="w-full text-center bg-transparent font-bold text-white focus:outline-none placeholder-slate-400"></th>
+                            <th class="p-2 border-l border-slate-700"><input type="text" value="Pemain 3" class="w-full text-center bg-transparent font-bold text-white focus:outline-none placeholder-slate-400"></th>
+                            <th class="p-2 border-l border-slate-700"><input type="text" value="Pemain 4" class="w-full text-center bg-transparent font-bold text-white focus:outline-none placeholder-slate-400"></th>
                         </tr>
                     </thead>
-                    <tbody id="score-rows">
-                        <tr class="border-b border-gray-200">
-                            <td class="p-3 font-bold text-gray-600">E1</td>
-                            <td class="p-2"><input type="number" class="score-input w-full text-center border border-gray-300 p-1 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none" value="0"></td>
-                            <td class="p-2"><input type="number" class="score-input w-full text-center border border-gray-300 p-1 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none" value="0"></td>
-                            <td class="p-2"><input type="number" class="score-input w-full text-center border border-gray-300 p-1 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none" value="0"></td>
-                            <td class="p-2"><input type="number" class="score-input w-full text-center border border-gray-300 p-1 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none" value="0"></td>
+                    <tbody id="score-table-body" class="divide-y divide-slate-200 bg-white">
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="p-3 font-extrabold text-slate-500 text-left bg-slate-50">E1</td>
+                            <td class="p-1 border-l"><input type="number" oninput="hitungTotal()" class="score-input w-full text-center p-2 rounded focus:bg-amber-50 focus:outline-none font-medium text-slate-800" value="0"></td>
+                            <td class="p-1 border-l"><input type="number" oninput="hitungTotal()" class="score-input w-full text-center p-2 rounded focus:bg-amber-50 focus:outline-none font-medium text-slate-800" value="0"></td>
+                            <td class="p-1 border-l"><input type="number" oninput="hitungTotal()" class="score-input w-full text-center p-2 rounded focus:bg-amber-50 focus:outline-none font-medium text-slate-800" value="0"></td>
+                            <td class="p-1 border-l"><input type="number" oninput="hitungTotal()" class="score-input w-full text-center p-2 rounded focus:bg-amber-50 focus:outline-none font-medium text-slate-800" value="0"></td>
                         </tr>
                     </tbody>
                     <tfoot>
-                        <tr class="bg-gray-100 font-bold border-t-2 border-gray-400">
-                            <td class="p-3 text-gray-700">TOTAL</td>
-                            <td id="total-p1" class="p-2 text-center text-gray-800">0</td>
-                            <td id="total-p2" class="p-2 text-center text-gray-800">0</td>
-                            <td id="total-p3" class="p-2 text-center text-gray-800">0</td>
-                            <td id="total-p4" class="p-2 text-center text-gray-800">0</td>
+                        <tr class="bg-slate-900 text-white font-black text-base border-t-2 border-slate-900">
+                            <td class="p-3 text-left">TOTAL</td>
+                            <td id="total-p1" class="p-3 border-l border-slate-700">0</td>
+                            <td id="total-p2" class="p-3 border-l border-slate-700">0</td>
+                            <td id="total-p3" class="p-3 border-l border-slate-700">0</td>
+                            <td id="total-p4" class="p-3 border-l border-slate-700">0</td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
-            
-            <div id="checksum-warning" class="mt-4 text-center text-xs font-semibold text-red-500 hidden">
-                ⚠️ Peringatan: Jumlah total semua pemain tidak sama dengan 0! Pastikan hitungan benar.
+
+            <!-- Peringatan Pembayaran Validasi Mandiri (Zero-Sum) -->
+            <div id="error-alert" class="hidden mt-3 p-2 bg-rose-50 border border-rose-200 text-rose-600 rounded-xl text-center text-xs font-semibold animate-pulse">
+                ⚠ Total skor saat ini tidak seimbang (Harus berjumlah 0)
             </div>
         </div>
 
-        <!-- Tombol Aksi -->
-        <div class="mt-6 flex flex-col sm:flex-row gap-3">
-            <button onclick="tambahRonde()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition shadow">
+        <!-- PANEL TOMBOL KONTROL -->
+        <div class="mt-4 grid grid-cols-2 gap-3">
+            <button onclick="tambahBarisRonde()" class="bg-indigo-600 active:scale-95 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-1 text-sm">
                 ➕ Tambah Ronde
             </button>
-            <button onclick="unduhJPEG()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition shadow">
+            <button id="download-btn" onclick="unduhSkorJPEG()" class="bg-emerald-600 active:scale-95 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-1 text-sm">
                 📸 Download JPEG
             </button>
         </div>
     </div>
 
     <script>
-        let roundCount = 1;
+        let totalRonde = 1;
 
-        // Fungsi hitung total otomatis
+        // Otomatis update waktu terkini
+        function updateJam() {
+            const sekarang = new Date();
+            document.getElementById('live-clock').innerText = sekarang.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+        updateJam();
+
+        // Tambah baris baru
+        function tambahBarisRonde() {
+            totalRonde++;
+            const tbody = document.getElementById('score-table-body');
+            const row = document.createElement('tr');
+            row.className = "hover:bg-slate-50 transition";
+            row.innerHTML = `
+                <td class="p-3 font-extrabold text-slate-500 text-left bg-slate-50">E${totalRonde}</td>
+                <td class="p-1 border-l"><input type="number" oninput="hitungTotal()" class="score-input w-full text-center p-2 rounded focus:bg-amber-50 focus:outline-none font-medium text-slate-800" value="0"></td>
+                <td class="p-1 border-l"><input type="number" oninput="hitungTotal()" class="score-input w-full text-center p-2 rounded focus:bg-amber-50 focus:outline-none font-medium text-slate-800" value="0"></td>
+                <td class="p-1 border-l"><input type="number" oninput="hitungTotal()" class="score-input w-full text-center p-2 rounded focus:bg-amber-50 focus:outline-none font-medium text-slate-800" value="0"></td>
+                <td class="p-1 border-l"><input type="number" oninput="hitungTotal()" class="score-input w-full text-center p-2 rounded focus:bg-amber-50 focus:outline-none font-medium text-slate-800" value="0"></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        // Hitung total nilai otomatis berjalan
         function hitungTotal() {
-            let totals = [0, 0, 0, 0];
-            const rows = document.querySelectorAll("#score-rows tr");
+            let p1 = 0, p2 = 0, p3 = 0, p4 = 0;
+            const rows = document.querySelectorAll('#score-table-body tr');
             
             rows.forEach(row => {
-                const inputs = row.querySelectorAll(".score-input");
-                inputs.forEach((input, index) => {
-                    const val = parseInt(input.value) || 0;
-                    totals[index] += val;
-                });
+                const inputs = row.querySelectorAll('.score-input');
+                p1 += parseFloat(inputs[0].value) || 0;
+                p2 += parseFloat(inputs[1].value) || 0;
+                p3 += parseFloat(inputs[2].value) || 0;
+                p4 += parseFloat(inputs[3].value) || 0;
             });
 
-            document.getElementById("total-p1").innerText = totals[0].toLocaleString('id-ID');
-            document.getElementById("total-p2").innerText = totals[1].toLocaleString('id-ID');
-            document.getElementById("total-p3").innerText = totals[2].toLocaleString('id-ID');
-            document.getElementById("total-p4").innerText = totals[3].toLocaleString('id-ID');
+            document.getElementById('total-p1').innerText = p1;
+            document.getElementById('total-p2').innerText = p2;
+            document.getElementById('total-p3').innerText = p3;
+            document.getElementById('total-p4').innerText = p4;
 
-            // Cek keselarasan zero-sum game
-            const sumAll = totals.reduce((a, b) => a + b, 0);
-            const warning = document.getElementById("checksum-warning");
-            if (sumAll !== 0) {
-                warning.classList.remove("hidden");
+            // Validasi Hukum Zero Sum Mahjong (Semua transaksi bayar harus = 0)
+            const cekKeseimbangan = p1 + p2 + p3 + p4;
+            const alertBox = document.getElementById('error-alert');
+            if (cekKeseimbangan !== 0) {
+                alertBox.classList.remove('hidden');
             } else {
-                warning.classList.add("hidden");
+                alertBox.classList.add('hidden');
             }
         }
 
-        // Jalankan kalkulasi setiap ada perubahan angka
-        document.addEventListener("input", function(e) {
-            if (e.target.classList.contains("score-input")) {
-                hitungTotal();
-            }
-        });
+        // Fungsi Ambil Gambar Menggunakan HTML-TO-IMAGE
+        function unduhSkorJPEG() {
+            updateJam(); // Ambil waktu paling akhir saat klik simpan
+            const target = document.getElementById('capture-area');
+            const tombol = document.getElementById('download-btn');
 
-        // Fungsi Tambah Baris Ronde Baru
-        function tambahRonde() {
-            roundCount++;
-            const tbody = document.getElementById('score-rows');
-            const newRow = document.createElement('tr');
-            newRow.className = "border-b border-gray-200";
-            newRow.innerHTML = `
-                <td class="p-3 font-bold text-gray-600">E${roundCount}</td>
-                <td class="p-2"><input type="number" class="score-input w-full text-center border border-gray-300 p-1 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none" value="0"></td>
-                <td class="p-2"><input type="number" class="score-input w-full text-center border border-gray-300 p-1 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none" value="0"></td>
-                <td class="p-2"><input type="number" class="score-input w-full text-center border border-gray-300 p-1 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none" value="0"></td>
-                <td class="p-2"><input type="number" class="score-input w-full text-center border border-gray-300 p-1 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none" value="0"></td>
-            `;
-            tbody.appendChild(newRow);
-            hitungTotal();
-        }
+            tombol.innerText = "Memproses...";
+            tombol.disabled = true;
 
-        // Fungsi Mengubah Tabel Menjadi Gambar JPEG bersih
-        function unduhJPEG() {
-            // Sembunyikan border dan background input agar bersih saat difoto
-            const inputs = document.querySelectorAll('.score-input');
-            inputs.forEach(input => {
-                input.style.border = 'none';
-                input.style.backgroundColor = 'transparent';
-            });
-
-            const target = document.getElementById('scorecard-area');
-            
-            html2canvas(target, { 
-                backgroundColor: "#ffffff",
-                scale: 2 // Kualitas gambar lebih tajam
-            }).then(canvas => {
-                const link = document.createElement('a');
-                link.download = 'Mahjong_ScoreCard.jpg';
-                link.href = canvas.toDataURL('image/jpeg', 0.9);
-                link.click();
-
-                // Kembalikan style semula setelah download selesai
-                inputs.forEach(input => {
-                    input.style.border = '';
-                    input.style.backgroundColor = '';
+            // Memotret area scorecard menjadi objek gambar JPEG murni kualitas tinggi
+            htmlToImage.toJpeg(target, { quality: 0.95, backgroundColor: '#ffffff' })
+                .then(function (dataUrl) {
+                    const link = document.createElement('a');
+                    link.download = `CNS_Mahjong_Score.jpg`;
+                    link.href = dataUrl;
+                    link.click();
+                    
+                    tombol.innerText = "📸 Download JPEG";
+                    tombol.disabled = false;
+                })
+                .catch(function (error) {
+                    alert('Gagal mengunduh gambar, silakan coba lagi atau screenshot layar HP Anda.');
+                    tombol.innerText = "📸 Download JPEG";
+                    tombol.disabled = false;
                 });
-            });
         }
-        
-        // Inisialisasi awal
-        hitungTotal();
     </script>
 </body>
-</html>
+    </html>
+    
